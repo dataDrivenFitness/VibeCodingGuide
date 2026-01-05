@@ -5,6 +5,14 @@
 
 ---
 
+## 🚀 First Time Here?
+
+**Start with `QUICKSTART.md`** - it gives you ready-to-use prompts and routes you to the right guides based on what you want to do.
+
+This Master Index is the full navigation reference.
+
+---
+
 ## What Is This?
 
 The Vibe Coding Blueprint is a collection of guides, templates, and best practices for building apps with AI coding assistants (Claude Code, Cursor, etc.). It addresses the real problems developers face:
@@ -329,17 +337,18 @@ CLI tools for AI-assisted Flutter development.
 
 | # | File | Lines | Focus |
 |---|------|-------|-------|
-| 0 | `00_vibe_coding_master_index.md` | 365 | Navigation |
-| 1 | `01_vibe_coding_beginners_guide.md` | 1,048 | Setup & Fundamentals |
-| 2 | `02_vibe_coding_ideation_guide.md` | 1,634 | Validation & Planning |
-| 3 | `03_vibe_coding_context_files_guide.md` | 2,288 | AI Documentation |
-| 4 | `04_vibe_coding_caution_guide.md` | 1,250 | Safety & Prevention |
-| 5 | `05_vibe_coding_design_system_guide.md` | 1,629 | UI Consistency |
-| 6 | `06_vibe_coding_ai_collaboration_playbook.md` | 1,199 | Daily Prompting |
-| 7 | `07_vibe_coding_complete_claude_md_template.md` | 559 | All-in-One Template |
-| 8 | `08_vibe_coding_troubleshooting_guide.md` | 984 | Problem Solving |
-| 9 | `09_vibe_coding_scripts_guide.md` | 1,793 | CLI Tools |
-| | **Total** | **~12,750** | |
+| -- | `QUICKSTART.md` | 340 | **START HERE** |
+| 00 | `00_vibe_coding_master_index.md` | 375 | Navigation |
+| 01 | `01_vibe_coding_beginners_guide.md` | 1,048 | Setup & Fundamentals |
+| 02 | `02_vibe_coding_ideation_guide.md` | 1,634 | Validation & Planning |
+| 03 | `03_vibe_coding_context_files_guide.md` | 2,288 | AI Documentation |
+| 04 | `04_vibe_coding_caution_guide.md` | 1,250 | Safety & Prevention |
+| 05 | `05_vibe_coding_design_system_guide.md` | 1,629 | UI Consistency |
+| 06 | `06_vibe_coding_ai_collaboration_playbook.md` | 1,199 | Daily Prompting |
+| 07 | `07_vibe_coding_complete_claude_md_template.md` | 559 | All-in-One Template |
+| 08 | `08_vibe_coding_troubleshooting_guide.md` | 984 | Problem Solving |
+| 09 | `09_vibe_coding_scripts_guide.md` | 1,793 | CLI Tools |
+| | **Total** | **~13,100** | |
 
 ---
 
@@ -360,5 +369,5 @@ Validate > Build
 ---
 
 *The Vibe Coding Blueprint*
-*~12,500 lines of practical guidance for AI-assisted development.*
+*~13,000 lines of practical guidance for AI-assisted development.*
 *Because the best code is the code you don't have to rewrite.*
