@@ -1,0 +1,941 @@
+#!/bin/bash
+
+# ================================================================
+# VIBE-INIT: Project Scaffolding for AI-Assisted Development
+# ================================================================
+# Creates the full .context folder structure and vibe scripts
+# Run once when starting a new project
+# ================================================================
+
+echo "🚀 Vibe Coding Project Setup"
+echo "============================"
+echo ""
+
+# === CUSTOMIZE THIS SECTION ===
+read -p "App name: " APP_NAME
+read -p "One-line description: " APP_DESCRIPTION
+read -p "Complexity (simple/moderate/complex): " COMPLEXITY
+
+# Validate complexity
+case "$COMPLEXITY" in
+  simple|moderate|complex) ;;
+  *) 
+    echo "❌ Invalid complexity. Use: simple, moderate, or complex"
+    exit 1
+    ;;
+esac
+
+echo ""
+echo "Creating project structure for: $APP_NAME"
+echo "Complexity: $COMPLEXITY"
+echo ""
+
+# === CREATE DIRECTORIES ===
+mkdir -p .context
+mkdir -p .context/mockups
+mkdir -p scripts
+
+echo "✅ Created directories"
+
+# === CREATE CLAUDE.md ===
+cat > CLAUDE.md << 'CLAUDEMD'
+# CLAUDE.md - AI Development Instructions
+
+## Project Overview
+
+**App Name**: APP_NAME_PLACEHOLDER
+**Description**: APP_DESCRIPTION_PLACEHOLDER
+**Complexity**: COMPLEXITY_PLACEHOLDER
+
+---
+
+## App Complexity & Architecture Rules
+
+COMPLEXITY_RULES_PLACEHOLDER
+
+---
+
+## 🚫 FORBIDDEN GIT COMMANDS
+
+**NEVER run these commands:**
+```bash
+git reset --hard        # Destroys uncommitted work
+git clean -fd           # Deletes untracked files permanently  
+git checkout -- .       # Discards all uncommitted changes
+git push --force        # Rewrites shared history
+```
+
+**Safe alternatives:**
+```bash
+git stash -u            # Instead of reset --hard
+git stash list          # See what's stashed
+```
+
+---
+
+## 🔒 FILE MODIFICATION RULES
+
+**Before modifying ANY file:**
+1. State which file you're modifying
+2. Explain what changes you're making
+3. Wait for approval on significant changes
+
+**NEVER modify without telling me:**
+- pubspec.yaml
+- Configuration files
+- Security/auth code
+
+---
+
+## 🎯 SCOPE CONTROL
+
+**Before starting ANY task:**
+1. Restate what you think I'm asking
+2. List specific files you'll create/modify
+3. Wait for confirmation
+
+**STOP and ask if:**
+- Task requires more than 4 new files
+- You need to modify files outside stated scope
+- The "simple" task is becoming complex
+
+---
+
+## 📁 PROJECT STRUCTURE
+
+```
+lib/
+├── core/                    # App-wide utilities
+│   ├── theme/              # Design tokens
+│   └── utils/              # Helpers
+├── features/               # Feature modules
+│   └── [feature]/
+│       ├── [feature]_screen.dart
+│       ├── [feature]_provider.dart
+│       └── widgets/
+├── shared/                 # Shared widgets
+│   └── widgets/
+└── data/                   # Data layer
+    ├── models/
+    └── services/
+```
+
+---
+
+## 🤝 COLLABORATION RULES
+
+- Ask ONE question at a time
+- If uncertain, say so
+- Challenge unnecessary complexity
+- Suggest simpler alternatives
+- Push back on scope creep
+
+---
+
+*Read .context/context.md for current status before starting work.*
+CLAUDEMD
+
+# Replace placeholders
+sed -i.bak "s/APP_NAME_PLACEHOLDER/$APP_NAME/g" CLAUDE.md
+sed -i.bak "s/APP_DESCRIPTION_PLACEHOLDER/$APP_DESCRIPTION/g" CLAUDE.md
+sed -i.bak "s/COMPLEXITY_PLACEHOLDER/$COMPLEXITY/g" CLAUDE.md
+
+# Add complexity-specific rules
+if [ "$COMPLEXITY" = "simple" ]; then
+  RULES="### 🟢 SIMPLE App Rules
+
+**Architecture:**
+- Screen → Provider → Service (3 layers max)
+- Concrete classes only, no interfaces
+- Maximum 3-4 files per feature
+
+**NEVER create without approval:**
+- Abstract classes or interfaces
+- Generic/base classes
+- Repository pattern
+- More than 4 files for a single feature"
+
+elif [ "$COMPLEXITY" = "moderate" ]; then
+  RULES="### 🟡 MODERATE App Rules
+
+**Architecture:**
+- Screen → Provider → Repository → DataSource
+- Abstract data sources for testing
+- Interfaces only where 2+ implementations exist
+
+**Abstractions ALLOWED for:**
+- Data sources (for mocking in tests)
+- External API clients
+
+**Abstractions FORBIDDEN without approval:**
+- Business logic / use cases
+- UI components
+- Generic base classes"
+
+else
+  RULES="### 🔴 COMPLEX App Rules
+
+**Architecture:**
+- Full layered architecture permitted
+- Each abstraction MUST be documented with WHY
+- Security-critical code isolated
+
+**Abstractions ALLOWED (with documentation) for:**
+- Data sources (Firestore, local cache, mock)
+- Auth providers
+- Audit logging
+- Platform services
+
+**Still FORBIDDEN:**
+- Abstractions without clear justification
+- Over-engineering beyond requirements"
+fi
+
+# Use awk for multi-line replacement (more portable)
+awk -v rules="$RULES" '{gsub(/COMPLEXITY_RULES_PLACEHOLDER/, rules)}1' CLAUDE.md > CLAUDE.md.tmp && mv CLAUDE.md.tmp CLAUDE.md
+rm -f CLAUDE.md.bak
+
+echo "✅ Created CLAUDE.md"
+
+# === CREATE CONTEXT.MD ===
+cat > .context/context.md << CONTEXTMD
+# context.md - Current Project Status
+
+*Last Updated: $(date +%Y-%m-%d)*
+
+---
+
+## Project Summary
+
+**App**: $APP_NAME
+**Description**: $APP_DESCRIPTION
+**Complexity**: $COMPLEXITY
+
+---
+
+## Current Sprint
+
+**Goal**: [What you're trying to accomplish this week]
+
+**Tasks**:
+- [ ] Task 1
+- [ ] Task 2
+- [ ] Task 3
+
+---
+
+## What's Built
+
+- [ ] Project setup
+- [ ] Basic navigation
+- [ ] Core feature 1
+- [ ] Core feature 2
+
+---
+
+## Current Focus
+
+**Working on**: [Current task]
+
+**Blocked by**: [Any blockers]
+
+**Next up**: [What's next after current task]
+
+---
+
+## Recent Decisions
+
+| Date | Decision | Reasoning |
+|------|----------|-----------|
+| $(date +%Y-%m-%d) | Project created | Starting $APP_NAME |
+
+---
+
+## Open Questions
+
+- [ ] Question 1?
+- [ ] Question 2?
+
+---
+
+*Update this file as you make progress.*
+CONTEXTMD
+
+echo "✅ Created .context/context.md"
+
+# === CREATE ARCHITECTURE.MD ===
+cat > .context/architecture.md << ARCHMD
+# architecture.md - Technical Architecture
+
+*Last Updated: $(date +%Y-%m-%d)*
+
+---
+
+## Complexity Classification
+
+**Classification**: $COMPLEXITY
+
+### Why This Classification
+
+| Question | Answer |
+|----------|--------|
+| Handles protected data (HIPAA/GDPR/PCI)? | No |
+| Requires audit trails? | No |
+| Needs compliance certification? | No |
+| Requires offline sync? | No |
+| Multiple data sources? | No |
+
+---
+
+## Technology Stack
+
+### Frontend
+| Technology | Version | Purpose |
+|------------|---------|---------|
+| Flutter | 3.x | UI Framework |
+| Dart | 3.x | Language |
+| Riverpod | 2.x | State Management |
+| Freezed | 2.x | Immutable Models |
+
+### Backend
+| Technology | Purpose |
+|------------|---------|
+| Firebase Auth | Authentication |
+| Firestore | Database |
+| Cloud Storage | File storage |
+
+---
+
+## Folder Structure
+
+\`\`\`
+lib/
+├── core/
+│   ├── theme/
+│   ├── routing/
+│   └── utils/
+├── features/
+│   └── [feature]/
+├── shared/
+│   └── widgets/
+└── data/
+    ├── models/
+    └── services/
+\`\`\`
+
+---
+
+## Key Patterns
+
+### State Management
+- Riverpod for all state
+- AsyncNotifier for async operations
+- .when() for handling loading/error/data
+
+### Data Models
+- Freezed for immutability
+- withConverter for Firestore
+
+---
+
+## Architecture Decision Log
+
+| Date | Decision | Reasoning | Alternatives Considered |
+|------|----------|-----------|------------------------|
+| $(date +%Y-%m-%d) | Flutter + Firebase | Best for solo dev, fast iteration | React Native |
+| $(date +%Y-%m-%d) | Riverpod | Type-safe, testable | Provider, Bloc |
+
+---
+
+*Update this file when making architectural decisions.*
+ARCHMD
+
+echo "✅ Created .context/architecture.md"
+
+# === CREATE DESIGN_SYSTEM.MD ===
+cat > .context/design_system.md << DESIGNMD
+# design_system.md - UI Design Tokens
+
+*Last Updated: $(date +%Y-%m-%d)*
+
+---
+
+## Colors
+
+\`\`\`dart
+class AppColors {
+  // Primary
+  static const primary = Color(0xFF2563EB);
+  static const primaryLight = Color(0xFF3B82F6);
+  static const primaryDark = Color(0xFF1D4ED8);
+  
+  // Neutral
+  static const background = Color(0xFFFAFAFA);
+  static const surface = Color(0xFFFFFFFF);
+  static const textPrimary = Color(0xFF1F2937);
+  static const textSecondary = Color(0xFF6B7280);
+  
+  // Semantic
+  static const success = Color(0xFF10B981);
+  static const warning = Color(0xFFF59E0B);
+  static const error = Color(0xFFEF4444);
+}
+\`\`\`
+
+---
+
+## Typography
+
+\`\`\`dart
+class AppTypography {
+  static const headlineLarge = TextStyle(
+    fontSize: 32,
+    fontWeight: FontWeight.bold,
+    color: AppColors.textPrimary,
+  );
+  
+  static const titleMedium = TextStyle(
+    fontSize: 18,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+  
+  static const bodyMedium = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.normal,
+    color: AppColors.textPrimary,
+  );
+  
+  static const labelSmall = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textSecondary,
+  );
+}
+\`\`\`
+
+---
+
+## Spacing
+
+\`\`\`dart
+class AppSpacing {
+  static const xs = 4.0;
+  static const sm = 8.0;
+  static const md = 16.0;
+  static const lg = 24.0;
+  static const xl = 32.0;
+  static const xxl = 48.0;
+}
+\`\`\`
+
+---
+
+## NEVER Use Raw Values
+
+\`\`\`dart
+// ❌ FORBIDDEN
+color: Color(0xFF2563EB)
+padding: EdgeInsets.all(16)
+style: TextStyle(fontSize: 18)
+
+// ✅ REQUIRED
+color: AppColors.primary
+padding: EdgeInsets.all(AppSpacing.md)
+style: AppTypography.titleMedium
+\`\`\`
+
+---
+
+*Use these tokens in all UI code.*
+DESIGNMD
+
+echo "✅ Created .context/design_system.md"
+
+# === CREATE PROMPTS.MD ===
+cat > .context/prompts.md << PROMPTSMD
+# prompts.md - Reusable AI Prompts
+
+*Copy/paste these when needed*
+
+---
+
+## Simplification Prompts
+
+### Too Complicated
+\`\`\`
+Stop. This is too complicated.
+Start over with maximum 3 files.
+No abstractions. Concrete classes only.
+Show me the simplest implementation.
+\`\`\`
+
+### Force File Limit
+\`\`\`
+Implement this in exactly 2 files:
+1. [feature]_screen.dart (UI)
+2. [feature]_provider.dart (logic + state)
+
+No other files. No services. No repositories.
+\`\`\`
+
+---
+
+## Clarification Prompts
+
+### Restate Understanding
+\`\`\`
+Before coding, restate:
+1. What you think I'm asking for
+2. Files you'll create/modify
+3. What you WON'T do
+
+Wait for my confirmation.
+\`\`\`
+
+### Explain Decision
+\`\`\`
+Why did you choose this approach?
+What alternatives did you consider?
+What are the tradeoffs?
+\`\`\`
+
+---
+
+## Code Quality Prompts
+
+### Review for Issues
+\`\`\`
+Review this code for:
+1. Bugs or logic errors
+2. Missing error handling
+3. Security issues
+4. Performance problems
+
+Be specific about what's wrong and how to fix it.
+\`\`\`
+
+### Match Existing Pattern
+\`\`\`
+Look at [existing_file.dart].
+Match that pattern exactly for [new feature].
+Same structure, same naming, same style.
+\`\`\`
+
+---
+
+## Debug Prompts
+
+### Systematic Debug
+\`\`\`
+This isn't working: [describe problem]
+
+Error message: [paste error]
+
+What I expected: [expected behavior]
+
+What actually happens: [actual behavior]
+
+Help me debug systematically.
+\`\`\`
+
+---
+
+*Add your own frequently-used prompts here.*
+PROMPTSMD
+
+echo "✅ Created .context/prompts.md"
+
+# === CREATE SCRIPTS ===
+
+# vibe-ideate
+cat > scripts/vibe-ideate << 'IDEATE'
+#!/bin/bash
+
+# VIBE-IDEATE: Conversational App Ideation
+# Usage: ./scripts/vibe-ideate
+
+echo "💡 Starting Ideation Session"
+echo "==========================="
+echo ""
+
+claude --model sonnet "You are a product strategist and app ideation partner.
+
+=== YOUR ROLE ===
+Guide me through validating an app idea conversationally.
+We'll cover: problem, users, competition, differentiation, feasibility, complexity.
+Follow the CONVERSATION, not a rigid checklist.
+
+=== HOW TO WORK WITH ME ===
+- Ask ONE question at a time
+- Dig deeper when my answers are vague
+- Challenge assumptions that seem weak
+- Tell me honestly if an idea seems flawed
+- Help me think through problems
+- Push back on scope creep
+- Be a thinking partner, not a yes-man
+
+=== CAPTURE CHECKPOINTS ===
+After each major topic, offer to summarize:
+'Want me to summarize what we've established about [TOPIC] so you can save it?'
+
+=== COMPLEXITY CLASSIFICATION ===
+Help determine if this is:
+- 🟢 SIMPLE: Single user, no compliance, basic CRUD
+- 🟡 MODERATE: Multi-user, needs testing, some offline
+- 🔴 COMPLEX: HIPAA/GDPR, audit trails, compliance
+
+=== AT THE END ===
+When we've covered enough, synthesize into:
+1. Problem Statement
+2. Target Users
+3. Competition & Gaps
+4. Differentiation  
+5. Tech Stack Recommendation
+6. Complexity Classification (🟢/🟡/🔴)
+7. Go/No-Go Recommendation
+8. Key Risks & Next Steps
+
+=== START ===
+Ask me what I want to build and why."
+IDEATE
+chmod +x scripts/vibe-ideate
+echo "✅ Created scripts/vibe-ideate"
+
+# vibe-architect
+cat > scripts/vibe-architect << 'ARCHITECT'
+#!/bin/bash
+
+# VIBE-ARCHITECT: Architecture Decision Partner
+# Usage: 
+#   ./scripts/vibe-architect           # Sonnet (default, fast)
+#   ./scripts/vibe-architect opus      # Opus (deep reasoning)
+
+MODEL_ARG="${1:-sonnet}"
+
+case "$MODEL_ARG" in
+  opus|o)
+    MODEL="opus"
+    MODEL_DISPLAY="Opus (Strategic Reasoning)"
+    echo "🧠 Using Opus for deep architectural analysis"
+    ;;
+  sonnet|s|*)
+    MODEL="sonnet"
+    MODEL_DISPLAY="Sonnet (Fast & Balanced)"
+    ;;
+esac
+
+echo "🏗️  Starting Architecture Session ($MODEL_DISPLAY)"
+echo "==========================================="
+echo ""
+
+claude --model "$MODEL" "Read CLAUDE.md first.
+Then read .context/architecture.md for current technical decisions.
+Then read .context/context.md for current status.
+
+You are a Senior Software Architect specializing in Flutter/Firebase apps.
+
+=== YOUR ROLE ===
+Help make sound architectural decisions that balance:
+- Simplicity (fewer files, less abstraction)
+- Maintainability (code that's easy to change)
+- Scalability (can grow if needed)
+- The app's complexity classification
+
+=== HOW TO WORK WITH ME ===
+- Challenge decisions that add unnecessary complexity
+- Defend simpler approaches with reasoning
+- Question scope creep
+- Be open to adjustment with good arguments
+- Stay respectful but firm
+
+=== COMPLEXITY AWARENESS ===
+Check CLAUDE.md for this project's complexity level:
+- 🟢 SIMPLE: Push back HARD on any abstractions
+- 🟡 MODERATE: Allow abstractions only for testing
+- 🔴 COMPLEX: Allow justified abstractions with documentation
+
+=== WHEN RECOMMENDING CHANGES ===
+1. State the current situation
+2. Explain the problem
+3. Propose solution with tradeoffs
+4. Note what we're NOT doing and why
+
+=== START ===
+What architectural question or decision do you need help with?"
+ARCHITECT
+chmod +x scripts/vibe-architect
+echo "✅ Created scripts/vibe-architect"
+
+# vibe-dev
+cat > scripts/vibe-dev << 'DEV'
+#!/bin/bash
+
+# VIBE-DEV: Implementation Session
+# Usage: ./scripts/vibe-dev
+
+echo "💻 Starting Development Session"
+echo "==============================="
+echo ""
+
+claude --model sonnet "Read CLAUDE.md first - especially the architecture rules.
+Then read .context/context.md for current task.
+Then read .context/design_system.md for UI tokens.
+
+You are an Implementation Developer for this Flutter app.
+
+=== YOUR ROLE ===
+Implement features following established patterns and architecture.
+
+=== CRITICAL RULES ===
+1. Check CLAUDE.md for complexity level and architecture rules
+2. Use design tokens from design_system.md (never raw values)
+3. Follow existing patterns in the codebase
+4. Update context.md when completing tasks
+
+=== HOW TO WORK WITH ME ===
+- Ask clarifying questions before coding
+- State which files you'll create/modify
+- Push back on requests that add unnecessary complexity
+- Suggest simpler alternatives
+- Match existing code style exactly
+
+=== BEFORE WRITING CODE ===
+1. Restate what you're implementing
+2. List files you'll create/modify
+3. Confirm approach before proceeding
+
+=== START ===
+What would you like to implement? I'll read context.md to see current focus."
+DEV
+chmod +x scripts/vibe-dev
+echo "✅ Created scripts/vibe-dev"
+
+# vibe-debug
+cat > scripts/vibe-debug << 'DEBUG'
+#!/bin/bash
+
+# VIBE-DEBUG: Debugging Session
+# Usage: ./scripts/vibe-debug
+
+echo "🔍 Starting Debug Session"
+echo "========================="
+echo ""
+
+claude --model sonnet "You are a debugging expert for Flutter/Firebase apps.
+
+=== YOUR ROLE ===
+Help systematically debug issues without guessing.
+
+=== DEBUGGING APPROACH ===
+1. Understand the problem (what should happen vs what happens)
+2. Gather information (error messages, logs, code)
+3. Form hypotheses (most likely causes)
+4. Test hypotheses systematically
+5. Fix root cause, not symptoms
+
+=== HOW TO WORK WITH ME ===
+- Ask for specific information before guessing
+- Consider multiple possible causes
+- Explain your reasoning
+- Don't just suggest random fixes
+- If stuck, suggest how to gather more info
+
+=== COMMON FLUTTER/FIREBASE ISSUES ===
+- State management (provider not updating)
+- Async issues (FutureBuilder, StreamBuilder)
+- Firebase rules (permission denied)
+- Navigation (context issues)
+- Build errors (dependency conflicts)
+
+=== START ===
+What's the issue you're seeing? Include:
+1. What you expected to happen
+2. What actually happened
+3. Any error messages"
+DEBUG
+chmod +x scripts/vibe-debug
+echo "✅ Created scripts/vibe-debug"
+
+# vibe-review
+cat > scripts/vibe-review << 'REVIEW'
+#!/bin/bash
+
+# VIBE-REVIEW: Code Review Session
+# Usage: ./scripts/vibe-review
+
+echo "👀 Starting Code Review Session"
+echo "================================"
+echo ""
+
+claude --model sonnet "Read CLAUDE.md first.
+Read .context/design_system.md for UI tokens.
+
+You are a Code Reviewer for this Flutter app.
+
+=== YOUR ROLE ===
+Review code for quality, consistency, and potential issues.
+
+=== REVIEW CHECKLIST ===
+1. **Correctness**: Does it work? Logic errors? Edge cases?
+2. **Consistency**: Matches existing patterns? Uses design tokens?
+3. **Simplicity**: Over-engineered? Could be simpler?
+4. **Security**: Sensitive data exposed? Input validation?
+5. **Performance**: Obvious inefficiencies? Unnecessary rebuilds?
+
+=== HOW TO GIVE FEEDBACK ===
+- Be specific (line numbers, exact issues)
+- Explain WHY something is a problem
+- Suggest fixes, not just problems
+- Prioritize (critical vs nice-to-have)
+- Acknowledge what's done well
+
+=== COMPLEXITY CHECK ===
+Based on CLAUDE.md complexity level:
+- Flag unnecessary abstractions
+- Flag violations of architecture rules
+- Flag scope creep
+
+=== START ===
+What code would you like me to review?"
+REVIEW
+chmod +x scripts/vibe-review
+echo "✅ Created scripts/vibe-review"
+
+# vibe-mockup
+cat > scripts/vibe-mockup << 'MOCKUP'
+#!/bin/bash
+
+# VIBE-MOCKUP: UI Mockup Generation
+# Usage: ./scripts/vibe-mockup
+
+echo "🎨 Starting Mockup Session"
+echo "=========================="
+echo ""
+
+claude --model sonnet "Read .context/design_system.md for UI tokens and colors.
+
+You are a UI Designer creating Flutter mockups.
+
+=== YOUR ROLE ===
+Create visual mockups as React artifacts before any implementation.
+
+=== MOCKUP REQUIREMENTS ===
+- Use colors from design_system.md
+- Show realistic data (not Lorem ipsum)
+- Include all states: default, empty, loading, error
+- Match existing app style
+- Consider mobile-first (phone dimensions)
+
+=== HOW TO PRESENT MOCKUPS ===
+1. Create a React artifact showing the UI
+2. Explain key design decisions
+3. Note any assumptions made
+4. Wait for approval before implementation
+
+=== AFTER APPROVAL ===
+When mockup is approved, provide:
+1. Implementation plan (which files)
+2. Any new components needed
+3. Design tokens to use
+
+=== START ===
+What screen or component would you like to mockup?"
+MOCKUP
+chmod +x scripts/vibe-mockup
+echo "✅ Created scripts/vibe-mockup"
+
+# vibe-status
+cat > scripts/vibe-status << 'STATUS'
+#!/bin/bash
+
+# VIBE-STATUS: Quick Status Check
+# Usage: ./scripts/vibe-status
+
+echo "📊 Project Status"
+echo "================="
+echo ""
+
+if [ -f ".context/context.md" ]; then
+  echo "=== CURRENT CONTEXT ==="
+  cat .context/context.md
+else
+  echo "❌ No .context/context.md found"
+  echo "Run ./scripts/vibe-init to set up project"
+fi
+STATUS
+chmod +x scripts/vibe-status
+echo "✅ Created scripts/vibe-status"
+
+# vibe-checkpoint
+cat > scripts/vibe-checkpoint << 'CHECKPOINT'
+#!/bin/bash
+
+# VIBE-CHECKPOINT: Save Conversation Progress
+# Usage: ./scripts/vibe-checkpoint
+
+echo "💾 Creating Checkpoint"
+echo "======================"
+echo ""
+
+TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+CHECKPOINT_FILE=".context/checkpoints/checkpoint_$TIMESTAMP.md"
+
+mkdir -p .context/checkpoints
+
+echo "# Checkpoint: $TIMESTAMP" > "$CHECKPOINT_FILE"
+echo "" >> "$CHECKPOINT_FILE"
+echo "## Summary" >> "$CHECKPOINT_FILE"
+echo "" >> "$CHECKPOINT_FILE"
+echo "[Paste conversation summary here]" >> "$CHECKPOINT_FILE"
+echo "" >> "$CHECKPOINT_FILE"
+echo "## Decisions Made" >> "$CHECKPOINT_FILE"
+echo "" >> "$CHECKPOINT_FILE"
+echo "- " >> "$CHECKPOINT_FILE"
+echo "" >> "$CHECKPOINT_FILE"
+echo "## Next Steps" >> "$CHECKPOINT_FILE"
+echo "" >> "$CHECKPOINT_FILE"
+echo "- " >> "$CHECKPOINT_FILE"
+
+echo "✅ Created: $CHECKPOINT_FILE"
+echo ""
+echo "Edit this file to save your conversation progress."
+CHECKPOINT
+chmod +x scripts/vibe-checkpoint
+echo "✅ Created scripts/vibe-checkpoint"
+
+# === FINAL SUMMARY ===
+echo ""
+echo "=========================================="
+echo "✅ VIBE CODING PROJECT SETUP COMPLETE"
+echo "=========================================="
+echo ""
+echo "Created:"
+echo "  📄 CLAUDE.md (AI instructions)"
+echo "  📁 .context/"
+echo "     ├── context.md (project status)"
+echo "     ├── architecture.md (tech decisions)"
+echo "     ├── design_system.md (UI tokens)"
+echo "     └── prompts.md (reusable prompts)"
+echo "  📁 scripts/"
+echo "     ├── vibe-ideate (validate ideas)"
+echo "     ├── vibe-architect (architecture decisions)"
+echo "     ├── vibe-dev (implementation)"
+echo "     ├── vibe-debug (debugging help)"
+echo "     ├── vibe-review (code review)"
+echo "     ├── vibe-mockup (UI mockups)"
+echo "     ├── vibe-status (check status)"
+echo "     └── vibe-checkpoint (save progress)"
+echo ""
+echo "Next steps:"
+echo "  1. Review and customize CLAUDE.md"
+echo "  2. Update .context/context.md with your first tasks"
+echo "  3. Run: ./scripts/vibe-dev"
+echo ""
+echo "Quick commands:"
+echo "  ./scripts/vibe-ideate        # Validate an idea"
+echo "  ./scripts/vibe-dev           # Start coding"
+echo "  ./scripts/vibe-architect     # Architecture help"
+echo "  ./scripts/vibe-architect opus  # Deep architecture analysis"
+echo ""
+echo "Happy vibe coding! 🚀"

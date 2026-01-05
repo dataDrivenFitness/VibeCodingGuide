@@ -261,7 +261,7 @@ mkdir my-app
 cd my-app
 
 # Download and run vibe-init
-curl -O https://raw.githubusercontent.com/your-repo/vibe-scripts/main/vibe-init
+curl -O https://raw.githubusercontent.com/dataDrivenFitness/VibeCodingGuide/main/scripts/vibe-init
 chmod +x vibe-init
 ./vibe-init
 ```

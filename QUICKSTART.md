@@ -204,8 +204,8 @@ claude auth login
 mkdir my-app
 cd my-app
 
-# Download vibe-init (or copy from 09_vibe_coding_scripts_guide.md)
-# Then run:
+# Download vibe-init
+curl -O https://raw.githubusercontent.com/dataDrivenFitness/VibeCodingGuide/main/scripts/vibe-init
 chmod +x vibe-init
 ./vibe-init
 ```
